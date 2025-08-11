@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Full-Page Plyr DASH Player</title>
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.6.8/plyr.css" />
+  <style>
+    /* Make video occupy the entire page */
+    html, body {
+      margin: 0;
+      height: 100%;
+      background-color: #000;
+    }
+    #player {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-page video element -->
+  <video id="player" controls></video>
+
+  <!-- Plyr.js library -->
+  <script src="https://cdn.plyr.io/3.6.8/plyr.polyfilled.js"></script>
+  <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
+  <script>
+    // Wait until the page is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      const video = document.getElementById('player');
+      const player = new Plyr(video);
+
+      // Initialize dash.js
+      const dashPlayer = dashjs.MediaPlayer().create();
+      dashPlayer.initialize(video,
+        /* MPD manifest URL */ 
+        "https://r.dcs.redcdn.pl/livedash/o2/tvnplayer/live/tvn-sd/live-vangroup.isml/playlist.mpd?indexMode=&dummyfile=",
+        /* autoplay = */ true
+      );
+
+      // DRM configuration
+      dashPlayer.setProtectionData({
+        "com.widevine.alpha": {
+          serverURL: "https://drm.sweet.tv/proxy.php"
+        }
+      });
+
+      // Optional: log events for debugging
+      dashPlayer.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, function() {
+        console.log("Stream initialized, playing now");
+      });
+      dashPlayer.on(dashjs.MediaPlayer.events.ERROR, function(e) {
+        console.error("DASH.js error:", e);
+      });
+    });
+  </script>
+</body>
+</html>
